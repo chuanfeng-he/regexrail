@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="194" height="22" viewBox="0 0 194 22" role="img" aria-label="regexrail: ReDoS Safe O(n)">
+  <linearGradient id="b-grad" x2="0" y2="100%">
+    <stop offset="0" stop-color="#1e293b" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#0f172a"/>
+  </linearGradient>
+  <rect width="194" height="22" rx="5" fill="url(#b-grad)" stroke="#1e3a5f" stroke-width="1"/>
+  <rect x="74" width="120" height="22" rx="5" fill="#064e3b"/>
+  <rect x="74" width="6" height="22" fill="#064e3b"/>
+  <circle cx="13" cy="11" r="3.5" fill="#22d3ee"/>
+  <text x="23" y="15" fill="#f1f5f9" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700">regexrail</text>
+  <text x="134" y="15" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700">ReDoS Safe O(n)</text>
+</svg>

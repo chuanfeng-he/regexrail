@@ -1,0 +1,84 @@
+name: "regexrail — Visual SVG Railroad Diagram & ReDoS Complexity Scanner"
+description: "Scan Python and JS/TS repositories for catastrophic backtracking (ReDoS) regexes and optionally render dark-glass SVG railroad diagrams."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "File or directory path to scan for vulnerable ReDoS regular expressions."
+    required: false
+    default: "."
+  fail-on:
+    description: "Minimum ReDoS severity that fails CI: critical, high, medium, low, or none."
+    required: false
+    default: "high"
+  pattern:
+    description: "Optional regular expression pattern to render as an SVG railroad diagram."
+    required: false
+    default: ""
+  svg-output:
+    description: "Output file path when rendering an SVG railroad diagram."
+    required: false
+    default: ""
+  theme:
+    description: "SVG railroad theme: cyber, amber, or blueprint."
+    required: false
+    default: "cyber"
+
+outputs:
+  score:
+    description: "Codebase ReDoS safety score (0-100)."
+    value: ${{ steps.run-regexrail.outputs.score }}
+  grade:
+    description: "Codebase ReDoS safety grade (A+, A, B, C, D, F)."
+    value: ${{ steps.run-regexrail.outputs.grade }}
+  findings-count:
+    description: "Number of ReDoS vulnerabilities detected."
+    value: ${{ steps.run-regexrail.outputs.findings_count }}
+  svg-path:
+    description: "Generated SVG railroad diagram path (if pattern and svg-output were provided)."
+    value: ${{ steps.run-regexrail.outputs.svg_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install regexrail
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install "${{ github.action_path }}"
+
+    - name: Run RegexRail Audit & SVG Renderer
+      id: run-regexrail
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        REGEX_PATTERN: ${{ inputs.pattern }}
+        SVG_OUTPUT: ${{ inputs.svg-output }}
+        SVG_THEME: ${{ inputs.theme }}
+      run: |
+        set -euo pipefail
+        if [[ -n "${REGEX_PATTERN}" && -n "${SVG_OUTPUT}" ]]; then
+          mkdir -p "$(dirname "${SVG_OUTPUT}")"
+          regexrail inspect "${REGEX_PATTERN}" --svg "${SVG_OUTPUT}" --theme "${SVG_THEME}"
+          echo "svg_path=${SVG_OUTPUT}" >> "${GITHUB_OUTPUT}"
+        fi
+        SCAN_JSON="$(mktemp)"
+        regexrail scan "${SCAN_PATH}" --format json --fail-on none > "${SCAN_JSON}"
+        python - "${SCAN_JSON}" >> "${GITHUB_OUTPUT}" <<'PY'
+        import json, sys
+        with open(sys.argv[1], encoding="utf-8") as fh:
+            report = json.load(fh)
+        print(f"score={report['score']}")
+        print(f"grade={report['grade']}")
+        print(f"findings_count={len(report['findings'])}")
+        PY
+        rm -f "${SCAN_JSON}"
+        regexrail scan "${SCAN_PATH}" --fail-on "${FAIL_ON}"
