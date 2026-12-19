@@ -10,6 +10,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-a78bfa.svg)](LICENSE)
 ![ReDoS Safe Badge](assets/badge.svg)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chuanfeng-he-regexrail-955a7ead/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chuanfeng-he-regexrail-955a7ead)
+
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 <img src="assets/demo.svg" alt="RegexRail 矢量铁路图与 Thompson-NFA ReDoS 复杂度分析演示" width="100%"/>
